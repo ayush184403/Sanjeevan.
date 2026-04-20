@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanjeevan — Help the Abandoned</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F5F0E8;
+  --ink:#1A1410;
+  --red:#C0392B;
+  --red-light:#E8D5D2;
+  --gold:#B8960C;
+  --muted:#7A6E62;
+  --border:#DDD6CA;
+  --card:#FDFAF5;
+  --green:#1B6B3A;
+  --green-light:#D4EAD9;
+}
+html,body{height:100%;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* ── PAGE SYSTEM ── */
+.page{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--cream);transition:transform .6s cubic-bezier(.77,0,.175,1),opacity .4s;will-change:transform}
+.page.hidden-right{transform:translateX(100%);opacity:0;pointer-events:none}
+.page.hidden-left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.page.active{transform:translateX(0);opacity:1}
+
+/* ── PAGE 1 — LANDING ── */
+#page-landing{justify-content:space-between;padding:0}
+.landing-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem 1.5rem;position:relative;overflow:hidden}
+.landing-top::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%, rgba(192,57,43,0.06) 0%, transparent 70%);pointer-events:none}
+.brand-eyebrow{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:clamp(5rem,18vw,9rem);font-weight:300;line-height:.9;color:var(--ink);letter-spacing:-.02em;text-align:center;position:relative}
+.brand-name span{color:var(--red)}
+.brand-line{width:1px;height:4rem;background:linear-gradient(to bottom,var(--border),transparent);margin:2rem auto}
+.brand-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,3.5vw,1.35rem);font-weight:300;font-style:italic;color:var(--muted);text-align:center;max-width:320px;line-height:1.6}
+.landing-pills{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:2rem}
+.pill{font-size:11px;font-weight:400;letter-spacing:.05em;padding:5px 14px;border-radius:20px;border:0.5px solid var(--border);color:var(--muted);background:rgba(255,255,255,.5)}
+.landing-bottom{padding:2rem;border-top:0.5px solid var(--border);background:rgba(255,255,255,.4);backdrop-filter:blur(8px)}
+.help-btn{width:100%;padding:1.1rem 2rem;background:var(--red);color:#fff;border:none;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:background .2s}
+.help-btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.12);opacity:0;transition:opacity .2s}
+.help-btn:hover{background:#A93226}
+.help-btn:hover::after{opacity:1}
+.help-btn:active{transform:scale(.99)}
+.landing-note{text-align:center;font-size:11px;color:var(--muted);margin-top:.875rem;letter-spacing:.02em}
+
+/* ── PAGE 2 — LOCATION ── */
+#page-location{padding:0}
+.page-header{padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:1rem;background:var(--card)}
+.back-btn{background:none;border:0.5px solid var(--border);border-radius:3px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s}
+.back-btn:hover{color:var(--ink);border-color:var(--ink)}
+.page-header-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;color:var(--ink)}
+.page-body{flex:1;overflow-y:auto;padding:1.75rem 1.5rem}
+.step-label{font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.section-heading{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;color:var(--ink);margin-bottom:.3rem;line-height:1.2}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:2rem;line-height:1.6}
+.loc-card{background:var(--card);border:0.5px solid var(--border);border-radius:6px;padding:1.25rem;margin-bottom:1rem;cursor:pointer;transition:all .2s;position:relative}
+.loc-card:hover{border-color:var(--red);background:#fff}
+.loc-card.active{border-color:var(--red);background:#fff;box-shadow:0 0 0 3px var(--red-light)}
+.loc-card-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:3px}
+.loc-card-sub{font-size:12px;color:var(--muted)}
+.loc-card-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.loc-card-row{display:flex;align-items:center;gap:.875rem}
+.gps-status{font-size:12px;padding:6px 12px;border-radius:3px;margin-top:.5rem;display:none}
+.gps-status.loading{display:block;background:#FFF8E1;color:#856404;border:0.5px solid #FFE082}
+.gps-status.success{display:block;background:var(--green-light);color:var(--green);border:0.5px solid #A8D5B5}
+.gps-status.error{display:block;background:var(--red-light);color:var(--red);border:0.5px solid #E8A09A}
+.divider-text{text-align:center;font-size:12px;color:var(--muted);margin:1.25rem 0;position:relative}
+.divider-text::before,.divider-text::after{content:'';position:absolute;top:50%;width:42%;height:0.5px;background:var(--border)}
+.divider-text::before{left:0}.divider-text::after{right:0}
+.text-input{width:100%;padding:12px 14px;border:0.5px solid var(--border);border-radius:4px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:#fff;outline:none;transition:border .2s}
+.text-input:focus{border-color:var(--red)}
+.text-input::placeholder{color:var(--muted)}
+.btn-primary{width:100%;padding:1rem;background:var(--red);color:#fff;border:none;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s;margin-top:.75rem}
+.btn-primary:hover{background:#A93226}
+.btn-primary:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.page-footer{padding:1.25rem 1.5rem;border-top:0.5px solid var(--border)}
+
+/* ── PAGE 3 — DESCRIBE ── */
+#page-describe{padding:0}
+.form-group{margin-bottom:1.25rem}
+.form-label{font-size:12px;font-weight:500;letter-spacing:.05em;color:var(--ink);margin-bottom:.5rem;display:block}
+.form-label span{color:var(--muted);font-weight:400}
+.quick-select{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.qs-btn{padding:7px 14px;border:0.5px solid var(--border);border-radius:20px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--muted);background:#fff;cursor:pointer;transition:all .15s}
+.qs-btn.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qs-btn:hover:not(.sel){border-color:var(--ink);color:var(--ink)}
+textarea.text-input{resize:none;height:80px;line-height:1.5}
+.severity-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.sev-btn{padding:10px 6px;border:0.5px solid var(--border);border-radius:4px;font-size:11px;font-family:'DM Sans',sans-serif;text-align:center;cursor:pointer;transition:all .15s;background:#fff;color:var(--muted)}
+.sev-btn.sel{border-width:1.5px}
+.sev-btn.sel.low{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.sev-btn.sel.med{background:#FFF3CD;border-color:#856404;color:#856404}
+.sev-btn.sel.high{background:var(--red-light);border-color:var(--red);color:var(--red)}
+.sev-icon{font-size:18px;margin-bottom:3px}
+
+/* ── PAGE 4 — RESULTS ── */
+#page-results{padding:0}
+.results-header{padding:1.5rem 1.5rem 1rem;border-bottom:0.5px solid var(--border);background:var(--card)}
+.results-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--ink)}
+.results-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.results-body{flex:1;overflow-y:auto;padding:1rem 1.5rem 2rem}
+.filter-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border)}
+.filter-btn{padding:5px 14px;border:0.5px solid var(--border);border-radius:20px;font-size:12px;color:var(--muted);background:#fff;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.filter-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.result-card{background:var(--card);border:0.5px solid var(--border);border-radius:6px;padding:1.1rem 1.25rem;margin-bottom:.75rem;transition:border .2s}
+.result-card:hover{border-color:var(--ink)}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.rc-name{font-size:14px;font-weight:500;color:var(--ink);line-height:1.3}
+.rc-dist{font-size:11px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.rc-meta{display:flex;gap:.5rem;align-items:center;margin-top:.375rem;flex-wrap:wrap}
+.rc-type{font-size:11px;padding:2px 9px;border-radius:10px;font-weight:500}
+.type-Hospital{background:#DBEAFE;color:#1E3A5F}
+.type-PHC{background:#D1FAE5;color:#064E3B}
+.type-NGO,.type-NGO\/Social\ Helper,.type-NGO\/Care\ Home{background:#EDE9FE;color:#3B1F8C}
+.type-Care\ Home{background:#FCE7F3;color:#701A45}
+.type-Social\ Helper,.type-Social\ Org{background:#FEF3C7;color:#78350F}
+.rc-locality{font-size:11px;color:var(--muted)}
+.rc-address{font-size:12px;color:var(--muted);margin-top:.375rem;line-height:1.4}
+.rc-actions{display:flex;gap:.5rem;margin-top:.875rem}
+.call-btn{flex:1;padding:9px;background:var(--red);color:#fff;border:none;border-radius:3px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;letter-spacing:.04em;cursor:pointer;transition:background .2s;text-decoration:none;text-align:center;display:block}
+.call-btn:hover{background:#A93226}
+.call-btn.no-phone{background:var(--border);color:var(--muted);cursor:default}
+.dir-btn{padding:9px 14px;border:0.5px solid var(--border);border-radius:3px;font-size:12px;color:var(--ink);background:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:4px;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.dir-btn:hover{border-color:var(--ink)}
+.no-results{text-align:center;padding:3rem 1.5rem;color:var(--muted)}
+.no-results-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;margin-bottom:.5rem;color:var(--ink)}
+.summary-bar{background:var(--ink);color:#fff;padding:.875rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.summary-bar-text{font-size:13px;opacity:.85}
+.new-report-btn{font-size:12px;font-family:'DM Sans',sans-serif;color:#fff;background:rgba(255,255,255,.15);border:0.5px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:3px;cursor:pointer;transition:background .2s;letter-spacing:.04em}
+.new-report-btn:hover{background:rgba(255,255,255,.25)}
+
+/* ── LOADING OVERLAY ── */
+#loading-overlay{position:fixed;inset:0;background:var(--cream);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#loading-overlay.show{opacity:1;pointer-events:all}
+.loader-name{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;color:var(--ink);margin-bottom:1rem}
+.loader-dots{display:flex;gap:.5rem}
+.loader-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+.loader-dot:nth-child(2){animation-delay:.2s}
+.loader-dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.2;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+
+/* ── ENTRANCE ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.landing-top>*{animation:fadeUp .7s both}
+.brand-eyebrow{animation-delay:.1s}
+.brand-name{animation-delay:.25s}
+.brand-line{animation-delay:.4s}
+.brand-tagline{animation-delay:.5s}
+.landing-pills{animation-delay:.6s}
+.landing-bottom{animation:fadeUp .5s .7s both}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loader-name">Sanjeevan</div>
+  <div class="loader-dots">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 1: LANDING ═══ -->
+<div id="page-landing" class="page active">
+  <div class="landing-top">
+    <div class="brand-eyebrow">Patna District &nbsp;·&nbsp; Emergency Aid Network</div>
+    <div class="brand-name">San<span>j</span>eevan</div>
+    <div class="brand-line"></div>
+    <div class="brand-tagline">Connecting the abandoned with the care they deserve</div>
+    <div class="landing-pills">
+      <span class="pill">Hospitals</span>
+      <span class="pill">Care Homes</span>
+      <span class="pill">NGOs</span>
+      <span class="pill">PHC Units</span>
+      <span class="pill">Volunteers</span>
+    </div>
+  </div>
+  <div class="landing-bottom">
+    <button class="help-btn" onclick="startHelp()">
+      Found Someone in Need? &nbsp; GET HELP NOW
+    </button>
+    <p class="landing-note">Your identity remains completely anonymous &nbsp;·&nbsp; No login required</p>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: LOCATION ═══ -->
+<div id="page-location" class="page hidden-right">
+  <div class="page-header">
+    <button class="back-btn" onclick="goTo('landing')">← Back</button>
+    <div class="page-header-title">Sanjeevan</div>
+  </div>
+  <div class="page-body" id="location-body">
+    <div class="step-label">Step 1 of 2</div>
+    <div class="section-heading">Where are you right now?</div>
+    <div class="section-sub">We need your location to find the nearest help centres within 5 km.</div>
+
+    <div class="loc-card" id="gps-card" onclick="useGPS()">
+      <div class="loc-card-row">
+        <div class="loc-card-icon" style="background:#FEF3C7;font-size:22px">📍</div>
+        <div>
+          <div class="loc-card-title">Use my current location</div>
+          <div class="loc-card-sub">Automatically detect via GPS — most accurate</div>
+        </div>
+      </div>
+      <div class="gps-status" id="gps-status"></div>
+    </div>
+
+    <div class="divider-text">or enter manually</div>
+
+    <input class="text-input" id="manual-location" type="text" placeholder="Type area name (e.g. Danapur, Kankarbagh...)" oninput="onManualInput()">
+    <div id="manual-hint" style="font-size:11px;color:var(--muted);margin-top:6px;display:none">Press Continue to search this area</div>
+  </div>
+  <div class="page-footer">
+    <button class="btn-primary" id="loc-continue-btn" onclick="continueToDescribe()" disabled>Continue →</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: DESCRIBE ═══ -->
+<div id="page-describe" class="page hidden-right">
+  <div class="page-header">
+    <button class="back-btn" onclick="goTo('location')">← Back</button>
+    <div class="page-header-title">Describe the situation</div>
+  </div>
+  <div class="page-body">
+    <div class="step-label">Step 2 of 2</div>
+    <div class="section-heading">Who needs help?</div>
+    <div class="section-sub">A few quick details help us show the most relevant resources.</div>
+
+    <div class="form-group">
+      <label class="form-label">Who did you find? <span>(select all that apply)</span></label>
+      <div class="quick-select" id="who-select">
+        <button class="qs-btn" onclick="toggle(this,'who')">Elderly person</button>
+        <button class="qs-btn" onclick="toggle(this,'who')">Homeless individual</button>
+        <button class="qs-btn" onclick="toggle(this,'who')">Injured person</button>
+        <button class="qs-btn" onclick="toggle(this,'who')">Child / Minor</button>
+        <button class="qs-btn" onclick="toggle(this,'who')">Person in distress</button>
+        <button class="qs-btn" onclick="toggle(this,'who')">Unknown / Unconscious</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Apparent condition</label>
+      <div class="severity-row">
+        <div class="sev-btn low" onclick="selectSeverity('low')">
+          <div class="sev-icon">🟢</div>
+          <div style="font-weight:500">Stable</div>
+          <div style="font-size:10px;margin-top:2px">Conscious, alert</div>
+        </div>
+        <div class="sev-btn med" onclick="selectSeverity('med')">
+          <div class="sev-icon">🟡</div>
+          <div style="font-weight:500">Moderate</div>
+          <div style="font-size:10px;margin-top:2px">Needs attention soon</div>
+        </div>
+        <div class="sev-btn high" onclick="selectSeverity('high')">
+          <div class="sev-icon">🔴</div>
+          <div style="font-weight:500">Critical</div>
+          <div style="font-size:10px;margin-top:2px">Immediate help needed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">What do they need most? <span>(optional)</span></label>
+      <div class="quick-select" id="need-select">
+        <button class="qs-btn" onclick="toggle(this,'need')">Medical care</button>
+        <button class="qs-btn" onclick="toggle(this,'need')">Shelter</button>
+        <button class="qs-btn" onclick="toggle(this,'need')">Food & water</button>
+        <button class="qs-btn" onclick="toggle(this,'need')">Mental support</button>
+        <button class="qs-btn" onclick="toggle(this,'need')">Elder care</button>
+        <button class="qs-btn" onclick="toggle(this,'need')">Child protection</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Anything else to add? <span>(optional)</span></label>
+      <textarea class="text-input" id="extra-notes" placeholder="Location landmark, physical description, urgency..."></textarea>
+    </div>
+  </div>
+  <div class="page-footer">
+    <button class="btn-primary" id="find-btn" onclick="findResources()" disabled>Find Nearby Help →</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4: RESULTS ═══ -->
+<div id="page-results" class="page hidden-right">
+  <div class="results-header">
+    <div class="results-title" id="results-title">Nearby Resources</div>
+    <div class="results-sub" id="results-sub"></div>
+  </div>
+  <div class="filter-row" id="filter-row" style="padding:1rem 1.5rem 0"></div>
+  <div class="results-body" id="results-body"></div>
+  <div class="summary-bar">
+    <span class="summary-bar-text" id="summary-text"></span>
+    <button class="new-report-btn" onclick="goTo('landing')">New Report</button>
+  </div>
+</div>
+
+<script>
+const RESOURCES = [{"name":"SDH Danapur","type":"Hospital","locality":"Danapur","address":"Sub-Divisional Hospital, Danapur","lat":25.6389,"lon":85.0444,"phone":"9470003588"},{"name":"Dr. Ruban Memorial Hospital","type":"Hospital","locality":"Danapur","address":"Patliputra Colony nearby, Patna","lat":25.61,"lon":85.12,"phone":"0612-2320446"},{"name":"Nursing Homes (Generic)","type":"Care Home","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.6389,"lon":85.0444,"phone":""},{"name":"Kesav Hospital","type":"Hospital","locality":"Danapur","address":"Danapur area, Patna","lat":25.64,"lon":85.05,"phone":""},{"name":"Shreya Eye Care Centre","type":"Hospital","locality":"Danapur","address":"Danapur, Patna","lat":25.645,"lon":85.045,"phone":""},{"name":"Siddhi Vinayak Hospital","type":"Hospital","locality":"Danapur","address":"Danapur, Patna","lat":25.642,"lon":85.048,"phone":""},{"name":"Dr Vimal Hospital","type":"Hospital","locality":"Danapur","address":"Danapur, Patna","lat":25.641,"lon":85.047,"phone":""},{"name":"Hi-Tech Emergency Hospital","type":"Hospital","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.639,"lon":85.046,"phone":""},{"name":"Jyotipunj Hospital","type":"Hospital","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.638,"lon":85.045,"phone":""},{"name":"Heart Hospital Pvt Ltd","type":"Hospital","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.637,"lon":85.044,"phone":""},{"name":"Gramin Evam Shahri Vikas Seva Sansthan","type":"NGO","locality":"Danapur","address":"Ramjaipal Road, Danapur Bazar, Patna","lat":25.643,"lon":85.049,"phone":""},{"name":"Ram Krishna Mission","type":"NGO/Social Helper","locality":"Danapur","address":"Danapur branch, Patna","lat":25.64,"lon":85.04,"phone":""},{"name":"Local Welfare Volunteers","type":"Social Helper","locality":"Danapur","address":"Danapur community halls, Patna","lat":25.65,"lon":85.04,"phone":""},{"name":"Elderly Care Group","type":"NGO","locality":"Danapur","address":"Near Bihar College of Pharmacy, Danapur, Patna","lat":25.644,"lon":85.05,"phone":""},{"name":"Danapur Social Forum","type":"NGO","locality":"Danapur","address":"Bailey Road area, Danapur, Patna","lat":25.646,"lon":85.042,"phone":""},{"name":"PHC Extension Unit","type":"PHC","locality":"Danapur","address":"Panapur nearby, Danapur, Patna","lat":25.652,"lon":85.038,"phone":"9470003603"},{"name":"Charity Hospital Danapur","type":"Hospital","locality":"Danapur","address":"Cantt area, Danapur, Patna","lat":25.648,"lon":85.041,"phone":""},{"name":"Nursing Homes (Multiple)","type":"Care Home","locality":"Raja Bazaar","address":"Raja Bazar main, Patna","lat":25.62,"lon":85.17,"phone":""},{"name":"PMCH Extension","type":"Hospital","locality":"Raja Bazaar","address":"Near Raja Bazar, Patna","lat":25.618,"lon":85.172,"phone":"0612-230666"},{"name":"Local Clinics Collective","type":"Social Helper","locality":"Raja Bazaar","address":"Raja Bazar market, Patna","lat":25.621,"lon":85.169,"phone":""},{"name":"Child Concern","type":"NGO","locality":"Raja Bazaar","address":"Rajendra Nagar nearby, Patna","lat":25.619,"lon":85.171,"phone":""},{"name":"Shamina Technical Society","type":"NGO","locality":"Raja Bazaar","address":"Ashok Raj Path nearby, Patna","lat":25.617,"lon":85.173,"phone":""},{"name":"A Home to the Homeless","type":"NGO/Care Home","locality":"Raja Bazaar","address":"Kankarbagh fringe, Patna","lat":25.622,"lon":85.168,"phone":""},{"name":"NGO Care","type":"NGO","locality":"Raja Bazaar","address":"Exhibition Road edge, Patna","lat":25.616,"lon":85.174,"phone":""},{"name":"Ummid Foundation","type":"NGO","locality":"Raja Bazaar","address":"Jamal Road nearby, Patna","lat":25.615,"lon":85.175,"phone":""},{"name":"Nalanda Social Trust","type":"NGO","locality":"Raja Bazaar","address":"Shivaji Chowk area, Patna","lat":25.623,"lon":85.167,"phone":""},{"name":"Prakriti Donation","type":"NGO","locality":"Raja Bazaar","address":"Patna central","lat":25.624,"lon":85.166,"phone":""},{"name":"Mother Teresa Society","type":"NGO","locality":"Raja Bazaar","address":"Magadh Colony fringe, Patna","lat":25.625,"lon":85.165,"phone":""},{"name":"Lara Seva Sansthan","type":"NGO","locality":"Raja Bazaar","address":"Rajbanshi Nagar, Patna","lat":25.626,"lon":85.164,"phone":""},{"name":"Helpage India Local","type":"NGO","locality":"Raja Bazaar","address":"Road No 2 nearby, Patna","lat":25.627,"lon":85.163,"phone":""},{"name":"Senior Citizen NGO","type":"NGO","locality":"Raja Bazaar","address":"Gulzarbagh edge, Patna","lat":25.628,"lon":85.162,"phone":""},{"name":"Local Health Volunteers","type":"Social Helper","locality":"Raja Bazaar","address":"Raja Bazar, Patna","lat":25.62,"lon":85.17,"phone":""},{"name":"Charitable Clinic","type":"Hospital","locality":"Raja Bazaar","address":"Raja Bazar, Patna","lat":25.619,"lon":85.171,"phone":""},{"name":"Karpuri Thakur Gramin Vikas","type":"NGO","locality":"Kankarbagh","address":"Road No 2, Anisabad edge, Patna","lat":25.6,"lon":85.1333,"phone":"08511849557"},{"name":"Sir Ganesh Dutt","type":"NGO","locality":"Kankarbagh","address":"Kankarbagh main, Patna","lat":25.601,"lon":85.132,"phone":"9431830675"},{"name":"Mega International","type":"Social Org","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.602,"lon":85.131,"phone":""},{"name":"S.H.E. Patna","type":"NGO","locality":"Kankarbagh","address":"Damyanti Kunj, Patna","lat":25.603,"lon":85.13,"phone":""},{"name":"Akriti Mahila Prashikshan","type":"NGO","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.604,"lon":85.129,"phone":""},{"name":"Kankarbagh PHC","type":"PHC","locality":"Kankarbagh","address":"Kankarbagh block, Patna","lat":25.605,"lon":85.128,"phone":""},{"name":"Ford Hospital","type":"Hospital","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.606,"lon":85.127,"phone":"0612-2355111"},{"name":"Local Care Networks","type":"Social Helper","locality":"Kankarbagh","address":"Auto Stand area, Kankarbagh, Patna","lat":25.607,"lon":85.126,"phone":""},{"name":"Welfare Associations","type":"NGO","locality":"Kankarbagh","address":"Multiple blocks, Kankarbagh, Patna","lat":25.6,"lon":85.1333,"phone":""},{"name":"Elderly Support Group","type":"Care Home","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.608,"lon":85.125,"phone":""},{"name":"Community Health Unit","type":"PHC","locality":"Kankarbagh","address":"Ashiana Nagar, Patna","lat":25.609,"lon":85.124,"phone":""},{"name":"Social Ambition Branch","type":"NGO","locality":"Kankarbagh","address":"Nearby Fraser, Patna","lat":25.61,"lon":85.123,"phone":"9334209391"},{"name":"Volunteer Networks","type":"Social Helper","locality":"Kankarbagh","address":"Kankarbagh parks, Patna","lat":25.611,"lon":85.122,"phone":""},{"name":"Nursing Facilities","type":"Care Home","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.612,"lon":85.121,"phone":""},{"name":"PHC Outreach","type":"PHC","locality":"Kankarbagh","address":"Vyas Nagar, Patna","lat":25.613,"lon":85.12,"phone":""},{"name":"Charity Medicare","type":"Hospital","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.614,"lon":85.119,"phone":""},{"name":"Gramin Vikas Sansthan","type":"NGO","locality":"Kankarbagh","address":"Ashiana Nagar, Patna","lat":25.615,"lon":85.118,"phone":""},{"name":"Panacea Hospital","type":"Hospital","locality":"Marine Drive","address":"Near Patna Station Road fringe, Patna","lat":25.61,"lon":85.17,"phone":""},{"name":"Hridayam Cure & Care","type":"Hospital","locality":"Marine Drive","address":"Marine Drive area, Patna","lat":25.612,"lon":85.172,"phone":""},{"name":"Ma Sarada Hospital","type":"Hospital","locality":"Marine Drive","address":"Patna Station nearby","lat":25.611,"lon":85.171,"phone":""},{"name":"Blue Wave Marine Medical","type":"Hospital","locality":"Marine Drive","address":"Station Road extension, Patna","lat":25.613,"lon":85.173,"phone":""},{"name":"Local Clinics Network","type":"Social Helper","locality":"Marine Drive","address":"Marine Drive promenade, Patna","lat":25.614,"lon":85.174,"phone":""},{"name":"Seva Setu","type":"NGO","locality":"Marine Drive","address":"Nearby Ashiana Nagar, Patna","lat":25.615,"lon":85.175,"phone":""},{"name":"Vishwaprabha NGO","type":"NGO","locality":"Marine Drive","address":"Sheikhpura edge, Patna","lat":25.616,"lon":85.176,"phone":""},{"name":"Patna Rights Collective","type":"NGO","locality":"Marine Drive","address":"Ashiana Nagar close, Patna","lat":25.617,"lon":85.177,"phone":""},{"name":"Sarthi Welfare","type":"NGO","locality":"Marine Drive","address":"Rajiv Nagar nearby, Patna","lat":25.618,"lon":85.178,"phone":""},{"name":"Educational Welfare Trust","type":"NGO","locality":"Marine Drive","address":"Keshav Place area, Patna","lat":25.619,"lon":85.179,"phone":""},{"name":"Lara Seva Sansthan","type":"NGO","locality":"Marine Drive","address":"Rajbanshi Nagar, Patna","lat":25.62,"lon":85.18,"phone":""},{"name":"Uday Social Foundation","type":"NGO","locality":"Marine Drive","address":"North Patelnagar, Patna","lat":25.621,"lon":85.181,"phone":""},{"name":"Garima Samaj Vikas","type":"NGO","locality":"Marine Drive","address":"Vyas Nagar Colony, Patna","lat":25.622,"lon":85.182,"phone":""},{"name":"Community Health Post","type":"PHC","locality":"Marine Drive","address":"Marine vicinity, Patna","lat":25.623,"lon":85.183,"phone":""},{"name":"Senior Helpers Group","type":"Social Helper","locality":"Marine Drive","address":"Drive-side communities, Patna","lat":25.624,"lon":85.184,"phone":""},{"name":"Zoo Area Clinic","type":"Hospital","locality":"Patna Zoo","address":"Near Patna Zoo gate, Patna","lat":25.605,"lon":85.16,"phone":""},{"name":"Punaichak PHC","type":"PHC","locality":"Patna Zoo","address":"Punaichak nearby, Patna","lat":25.606,"lon":85.161,"phone":""},{"name":"Rain Basera Sansthan","type":"NGO","locality":"Patna Zoo","address":"Punaichak road, Patna","lat":25.607,"lon":85.162,"phone":""},{"name":"Gracious Welfare Society","type":"NGO","locality":"Patna Zoo","address":"Ajanta Colony close, Patna","lat":25.608,"lon":85.163,"phone":""},{"name":"Karpuri Thakur Sansthan","type":"NGO","locality":"Patna Zoo","address":"Keshari Nagar edge, Patna","lat":25.609,"lon":85.164,"phone":"08511849557"},{"name":"Shankar Seva Sansthan","type":"NGO","locality":"Patna Zoo","address":"Shiv Path area, Patna","lat":25.61,"lon":85.165,"phone":""},{"name":"Pragati Gramin Vikas","type":"NGO","locality":"Patna Zoo","address":"Keshari Nagar, Patna","lat":25.611,"lon":85.166,"phone":""},{"name":"Agni Diksha","type":"NGO","locality":"Patna Zoo","address":"Zoo periphery, Patna","lat":25.612,"lon":85.167,"phone":""},{"name":"Prayas Bharti Trust","type":"NGO","locality":"Patna Zoo","address":"Patliputra nearby, Patna","lat":25.613,"lon":85.168,"phone":""},{"name":"Shaktivardhini","type":"NGO","locality":"Patna Zoo","address":"Boring Road fringe, Patna","lat":25.614,"lon":85.169,"phone":""},{"name":"Shivam Jan Swasthya","type":"NGO","locality":"Patna Zoo","address":"Gola Road extension, Patna","lat":25.615,"lon":85.17,"phone":""},{"name":"Mother Teresa Society","type":"NGO","locality":"Patna Zoo","address":"Danapur Cantt close, Patna","lat":25.616,"lon":85.171,"phone":""},{"name":"Health Organisation Local","type":"Social Helper","locality":"Patna Zoo","address":"Zoo park volunteers, Patna","lat":25.617,"lon":85.172,"phone":""},{"name":"Aastha Foundation","type":"NGO","locality":"Patna Zoo","address":"Anandpuri area, Patna","lat":25.618,"lon":85.173,"phone":""},{"name":"Women's Development Dept","type":"NGO","locality":"Patna Zoo","address":"Indira Bhavan nearby, Patna","lat":25.619,"lon":85.174,"phone":""},{"name":"Social Ambition","type":"NGO","locality":"Frazer Road","address":"Frazer Road main, Patna","lat":25.6167,"lon":85.1333,"phone":"9334209391"},{"name":"Abhinav Niketan","type":"NGO","locality":"Frazer Road","address":"Frazer Road, Patna","lat":25.617,"lon":85.134,"phone":"0612-22231820"},{"name":"Sarvanging Mahila","type":"NGO","locality":"Frazer Road","address":"Exhibition Road edge, Patna","lat":25.618,"lon":85.135,"phone":"9709696481"},{"name":"Ford Hospital Nearby","type":"Hospital","locality":"Frazer Road","address":"Kankarbagh fringe, Patna","lat":25.619,"lon":85.136,"phone":"0612-2355111"},{"name":"Community Medicare","type":"Hospital","locality":"Frazer Road","address":"Frazer area, Patna","lat":25.62,"lon":85.137,"phone":""},{"name":"Helpage India","type":"NGO","locality":"Frazer Road","address":"Road No 2 close, Patna","lat":25.621,"lon":85.138,"phone":""},{"name":"Local Welfare Volunteers","type":"Social Helper","locality":"Frazer Road","address":"Frazer markets, Patna","lat":25.622,"lon":85.139,"phone":""},{"name":"PHC Extension","type":"PHC","locality":"Frazer Road","address":"Central Patna block","lat":25.623,"lon":85.14,"phone":""},{"name":"Charity Health Unit","type":"Hospital","locality":"Frazer Road","address":"Frazer Road, Patna","lat":25.624,"lon":85.141,"phone":""},{"name":"Sewa Bharat","type":"NGO","locality":"Frazer Road","address":"Patliputra Colony, Patna","lat":25.625,"lon":85.142,"phone":""},{"name":"Jupiter Shakti Seva","type":"NGO","locality":"Frazer Road","address":"New Sarsawati area, Patna","lat":25.626,"lon":85.143,"phone":""},{"name":"Woman Entrepreneur Org","type":"NGO","locality":"Frazer Road","address":"Kidwaipuri nearby, Patna","lat":25.627,"lon":85.144,"phone":""},{"name":"Naye Drishti Group","type":"NGO","locality":"Frazer Road","address":"Digha Azad Nagar, Patna","lat":25.628,"lon":85.145,"phone":""},{"name":"Elder Care Network","type":"Care Home","locality":"Frazer Road","address":"Frazer vicinity, Patna","lat":25.629,"lon":85.146,"phone":""},{"name":"Social Forum Branch","type":"Social Helper","locality":"Frazer Road","address":"Frazer communities, Patna","lat":25.63,"lon":85.147,"phone":""},{"name":"BIG Apollo Spectra","type":"Hospital","locality":"Agamkuan","address":"Sheetala Mata Mandir Rd, Agamkuan, Patna","lat":25.62,"lon":85.15,"phone":""},{"name":"Local PHC Agamkuan","type":"PHC","locality":"Agamkuan","address":"Agamkuan block, Patna","lat":25.621,"lon":85.151,"phone":""},{"name":"Yova Samman Trast","type":"NGO","locality":"Agamkuan","address":"Rakhi Complex nearby, Patna","lat":25.622,"lon":85.152,"phone":""},{"name":"Centre Inclusive Society","type":"NGO","locality":"Agamkuan","address":"Police Colony close, Patna","lat":25.623,"lon":85.153,"phone":""},{"name":"Kumudini Trust","type":"NGO","locality":"Agamkuan","address":"New Pataliputra, Patna","lat":25.624,"lon":85.154,"phone":""},{"name":"Samadhan Seva","type":"NGO","locality":"Agamkuan","address":"Post Office Road, Patna","lat":25.625,"lon":85.155,"phone":""},{"name":"Nursing Home Generic","type":"Care Home","locality":"Agamkuan","address":"Agamkuan area, Patna","lat":25.626,"lon":85.156,"phone":""},{"name":"Emergency Volunteers","type":"Social Helper","locality":"Agamkuan","address":"Mandir surroundings, Patna","lat":25.627,"lon":85.157,"phone":""},{"name":"Charitable Hospital","type":"Hospital","locality":"Agamkuan","address":"Agamkuan central, Patna","lat":25.628,"lon":85.158,"phone":""},{"name":"Gramin Vikas Nearby","type":"NGO","locality":"Agamkuan","address":"Bailey Road fringe, Patna","lat":25.629,"lon":85.159,"phone":""},{"name":"Health Post Unit","type":"PHC","locality":"Agamkuan","address":"Sheetala area, Patna","lat":25.63,"lon":85.16,"phone":""},{"name":"Welfare Society Branch","type":"NGO","locality":"Agamkuan","address":"Patliputra extension, Patna","lat":25.631,"lon":85.161,"phone":""},{"name":"Senior Citizen Helpers","type":"Social Helper","locality":"Agamkuan","address":"Agamkuan markets, Patna","lat":25.632,"lon":85.162,"phone":""},{"name":"Multi-Specialty Clinic","type":"Hospital","locality":"Agamkuan","address":"Roadside facilities, Agamkuan, Patna","lat":25.633,"lon":85.163,"phone":""},{"name":"NGO Outreach Center","type":"NGO","locality":"Agamkuan","address":"Mandir path, Patna","lat":25.634,"lon":85.164,"phone":""},{"name":"Khagaul PHC","type":"PHC","locality":"Khagaul","address":"Khagaul block, Danapur, Patna","lat":25.65,"lon":85.0,"phone":""},{"name":"Old Age Home Khagaul","type":"Care Home","locality":"Khagaul","address":"Khagaul main road, Patna","lat":25.651,"lon":84.999,"phone":""},{"name":"Local Hospital Network","type":"Hospital","locality":"Khagaul","address":"Khagaul bazaar, Patna","lat":25.652,"lon":85.001,"phone":""},{"name":"Ram Krishna Mission Branch","type":"NGO","locality":"Khagaul","address":"Khagaul area, Patna","lat":25.653,"lon":85.002,"phone":""},{"name":"Community Volunteers","type":"Social Helper","locality":"Khagaul","address":"Khagaul villages, Patna","lat":25.654,"lon":85.003,"phone":""},{"name":"Gramin Seva Sansthan","type":"NGO","locality":"Khagaul","address":"Bailey Road nearby, Patna","lat":25.655,"lon":85.004,"phone":""},{"name":"Welfare Association","type":"NGO","locality":"Khagaul","address":"Khagaul rural, Patna","lat":25.656,"lon":85.005,"phone":""},{"name":"Charity Clinic","type":"Hospital","locality":"Khagaul","address":"Khagaul center, Patna","lat":25.657,"lon":85.006,"phone":""},{"name":"Elderly Support Local","type":"Care Home","locality":"Khagaul","address":"Outskirts facilities, Khagaul, Patna","lat":25.658,"lon":85.007,"phone":""},{"name":"PHC Sub-Unit","type":"PHC","locality":"Khagaul","address":"Extension villages, Khagaul, Patna","lat":25.659,"lon":85.008,"phone":""},{"name":"Social Helpers Group","type":"Social Helper","locality":"Khagaul","address":"Khagaul markets, Patna","lat":25.66,"lon":85.009,"phone":""},{"name":"Vikas Sansthan","type":"NGO","locality":"Khagaul","address":"Danapur-Khagaul road, Patna","lat":25.661,"lon":85.01,"phone":""},{"name":"Health Outreach Post","type":"Hospital","locality":"Khagaul","address":"Rural health centers, Khagaul, Patna","lat":25.662,"lon":85.011,"phone":""},{"name":"Mahila Mandal","type":"NGO","locality":"Khagaul","address":"Khagaul women groups, Patna","lat":25.663,"lon":85.012,"phone":""},{"name":"Volunteer Network","type":"Social Helper","locality":"Khagaul","address":"Community halls, Khagaul, Patna","lat":25.664,"lon":85.013,"phone":""},{"name":"SDH Sonepur Nearby","type":"Hospital","locality":"Sonepur","address":"Sonepur block area","lat":25.67,"lon":85.02,"phone":"9470003602"},{"name":"PHC Sonepur Area","type":"PHC","locality":"Sonepur","address":"Sonepur rural","lat":25.671,"lon":85.021,"phone":""},{"name":"Local NGO Collective","type":"NGO","locality":"Sonepur","address":"Sonepur mela grounds","lat":25.672,"lon":85.022,"phone":""},{"name":"Gramin Vikas Forum","type":"NGO","locality":"Sonepur","address":"Sonepur villages","lat":25.673,"lon":85.023,"phone":""},{"name":"Care Home Rural","type":"Care Home","locality":"Sonepur","address":"Sonepur outskirts","lat":25.674,"lon":85.024,"phone":""},{"name":"Social Workers Group","type":"Social Helper","locality":"Sonepur","address":"Mela committees, Sonepur","lat":25.675,"lon":85.025,"phone":""},{"name":"Welfare Seva Kendra","type":"NGO","locality":"Sonepur","address":"Sonepur main","lat":25.676,"lon":85.026,"phone":""},{"name":"Health Sub-Center","type":"PHC","locality":"Sonepur","address":"Village units, Sonepur","lat":25.677,"lon":85.027,"phone":""},{"name":"Charity Medicare Post","type":"Hospital","locality":"Sonepur","address":"Sonepur bazaar","lat":25.678,"lon":85.028,"phone":""},{"name":"Elderly Helpers","type":"Social Helper","locality":"Sonepur","address":"Senior citizen networks, Sonepur","lat":25.679,"lon":85.029,"phone":""},{"name":"Mahila Vikas Samiti","type":"NGO","locality":"Sonepur","address":"Women development groups, Sonepur","lat":25.68,"lon":85.03,"phone":""},{"name":"Volunteer Teams","type":"Social Helper","locality":"Sonepur","address":"Festival organizers, Sonepur","lat":25.681,"lon":85.031,"phone":""},{"name":"Rural Clinic","type":"Hospital","locality":"Sonepur","address":"Sonepur fields","lat":25.682,"lon":85.032,"phone":""},{"name":"Jan Kalyan Sansthan","type":"NGO","locality":"Sonepur","address":"Community based, Sonepur","lat":25.683,"lon":85.033,"phone":""},{"name":"PHC Outreach","type":"PHC","locality":"Sonepur","address":"Remote areas, Sonepur","lat":25.684,"lon":85.034,"phone":""},{"name":"Institutions for Aged","type":"Care Home","locality":"Boring Road","address":"Boring Road main, Patna","lat":25.61,"lon":85.13,"phone":""},{"name":"Hitaishi Happiness Home","type":"Care Home","locality":"Boring Road","address":"Buddha Colony Rd, Patna","lat":25.611,"lon":85.131,"phone":""},{"name":"Ford Hospital Extension","type":"Hospital","locality":"Boring Road","address":"Boring Canal nearby, Patna","lat":25.612,"lon":85.132,"phone":"0612-2355111"},{"name":"Shreya Eye Care Nearby","type":"Hospital","locality":"Boring Road","address":"Boring Road area, Patna","lat":25.613,"lon":85.133,"phone":""},{"name":"Nursing Homes Collective","type":"Care Home","locality":"Boring Road","address":"West Boring Canal, Patna","lat":25.614,"lon":85.134,"phone":""},{"name":"Health Organisation","type":"NGO","locality":"Boring Road","address":"Vivekanand Marg, Patna","lat":25.615,"lon":85.135,"phone":""},{"name":"Aastha Foundation","type":"NGO","locality":"Boring Road","address":"Anandpuri close, Patna","lat":25.616,"lon":85.136,"phone":""},{"name":"Women's Dept Local","type":"NGO","locality":"Boring Road","address":"Kasturba Path, Patna","lat":25.617,"lon":85.137,"phone":""},{"name":"Sewa Bharat Branch","type":"NGO","locality":"Boring Road","address":"Patliputra Colony, Patna","lat":25.618,"lon":85.138,"phone":""},{"name":"Social Service Org","type":"Social Helper","locality":"Boring Road","address":"Boring Road markets, Patna","lat":25.619,"lon":85.139,"phone":""},{"name":"PHC Boring Area","type":"PHC","locality":"Boring Road","address":"Nearby urban block, Patna","lat":25.62,"lon":85.14,"phone":""},{"name":"Elder Care Volunteers","type":"Social Helper","locality":"Boring Road","address":"Community parks, Patna","lat":25.621,"lon":85.141,"phone":""},{"name":"Charitable Unit","type":"Hospital","locality":"Boring Road","address":"S K Puri vicinity, Patna","lat":25.622,"lon":85.142,"phone":""},{"name":"Vikas Kendra","type":"NGO","locality":"Boring Road","address":"Gola Road edge, Patna","lat":25.623,"lon":85.143,"phone":""},{"name":"Multi-Care Facility","type":"Care Home","locality":"Boring Road","address":"New Patliputra, Patna","lat":25.624,"lon":85.144,"phone":""},{"name":"PHC Phulwari Sharif","type":"PHC","locality":"Phulwari Sharif","address":"Phulwari Sharif Block, Patna","lat":25.5833,"lon":85.1167,"phone":"9470003591"},{"name":"Mahavir Cancer Sansthan","type":"Hospital","locality":"Phulwari Sharif","address":"Phulwari Sharif, Patna","lat":25.584,"lon":85.117,"phone":"0612-2250127"},{"name":"Local Welfare Groups","type":"NGO","locality":"Phulwari Sharif","address":"Sharif communities, Patna","lat":25.585,"lon":85.118,"phone":""},{"name":"Gramin Evam Shahri","type":"NGO","locality":"Phulwari Sharif","address":"Nearby Danapur, Patna","lat":25.586,"lon":85.119,"phone":""},{"name":"Elderly Care Home","type":"Care Home","locality":"Phulwari Sharif","address":"Phulwari rural, Patna","lat":25.587,"lon":85.12,"phone":""},{"name":"Social Helpers Network","type":"Social Helper","locality":"Phulwari Sharif","address":"Sharif bazaar, Patna","lat":25.588,"lon":85.121,"phone":""},{"name":"Charity Hospital Local","type":"Hospital","locality":"Phulwari Sharif","address":"Block centers, Patna","lat":25.589,"lon":85.122,"phone":""},{"name":"Mahila Prashikshan","type":"NGO","locality":"Phulwari Sharif","address":"Phulwari villages, Patna","lat":25.59,"lon":85.123,"phone":""},{"name":"PHC Sub-Center","type":"PHC","locality":"Phulwari Sharif","address":"Extension units, Patna","lat":25.591,"lon":85.124,"phone":""},{"name":"Volunteer Outreach","type":"Social Helper","locality":"Phulwari Sharif","address":"Community events, Patna","lat":25.592,"lon":85.125,"phone":""},{"name":"Vikas Sansthan Branch","type":"NGO","locality":"Phulwari Sharif","address":"Sharif main, Patna","lat":25.593,"lon":85.126,"phone":""},{"name":"Health Post Rural","type":"Hospital","locality":"Phulwari Sharif","address":"Village clinics, Patna","lat":25.594,"lon":85.127,"phone":""},{"name":"Senior Support Group","type":"Care Home","locality":"Phulwari Sharif","address":"Phulwari homes, Patna","lat":25.595,"lon":85.128,"phone":""},{"name":"Jan Seva Kendra","type":"NGO","locality":"Phulwari Sharif","address":"Block headquarters, Patna","lat":25.596,"lon":85.129,"phone":""},{"name":"Emergency Responders","type":"Social Helper","locality":"Phulwari Sharif","address":"Sharif volunteers, Patna","lat":25.597,"lon":85.13,"phone":""},{"name":"PHC Danapur","type":"PHC","locality":"Danapur","address":"Danapur Main Road, Kurji, Patna","lat":25.65,"lon":85.04,"phone":"9470003603"},{"name":"SDH Danapur","type":"Hospital","locality":"Danapur","address":"Sub-Divisional Hospital, Danapur","lat":25.6389,"lon":85.0444,"phone":"9470003588"},{"name":"Dr. Ruban Memorial Hospital","type":"Hospital","locality":"Danapur","address":"Patliputra Colony nearby, Patna","lat":25.61,"lon":85.12,"phone":"0612-2320446"},{"name":"Nursing Homes (Generic)","type":"Care Home","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.6389,"lon":85.0444,"phone":""},{"name":"Kesav Hospital","type":"Hospital","locality":"Danapur","address":"Danapur area, Patna","lat":25.64,"lon":85.05,"phone":""},{"name":"Shreya Eye Care Centre","type":"Hospital","locality":"Danapur","address":"Danapur, Patna","lat":25.645,"lon":85.045,"phone":""},{"name":"Siddhi Vinayak Hospital","type":"Hospital","locality":"Danapur","address":"Danapur, Patna","lat":25.642,"lon":85.048,"phone":""},{"name":"Dr Vimal Hospital","type":"Hospital","locality":"Danapur","address":"Danapur, Patna","lat":25.641,"lon":85.047,"phone":""},{"name":"Hi-Tech Emergency Hospital","type":"Hospital","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.639,"lon":85.046,"phone":""},{"name":"Jyotipunj Hospital","type":"Hospital","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.638,"lon":85.045,"phone":""},{"name":"Heart Hospital Pvt Ltd","type":"Hospital","locality":"Danapur","address":"Danapur Bazar, Patna","lat":25.637,"lon":85.044,"phone":""},{"name":"Gramin Evam Shahri Vikas Seva Sansthan","type":"NGO","locality":"Danapur","address":"Ramjaipal Road, Danapur Bazar, Patna","lat":25.643,"lon":85.049,"phone":""},{"name":"Ram Krishna Mission","type":"NGO/Social Helper","locality":"Danapur","address":"Danapur branch, Patna","lat":25.64,"lon":85.04,"phone":""},{"name":"Local Welfare Volunteers","type":"Social Helper","locality":"Danapur","address":"Danapur community halls, Patna","lat":25.65,"lon":85.04,"phone":""},{"name":"Elderly Care Group","type":"NGO","locality":"Danapur","address":"Near Bihar College of Pharmacy, Danapur, Patna","lat":25.644,"lon":85.05,"phone":""},{"name":"Danapur Social Forum","type":"NGO","locality":"Danapur","address":"Bailey Road area, Danapur, Patna","lat":25.646,"lon":85.042,"phone":""},{"name":"PHC Extension Unit","type":"PHC","locality":"Danapur","address":"Panapur nearby, Danapur, Patna","lat":25.652,"lon":85.038,"phone":"9470003603"},{"name":"Charity Hospital Danapur","type":"Hospital","locality":"Danapur","address":"Cantt area, Danapur, Patna","lat":25.648,"lon":85.041,"phone":""},{"name":"Nursing Homes (Multiple)","type":"Care Home","locality":"Raja Bazaar","address":"Raja Bazar main, Patna","lat":25.62,"lon":85.17,"phone":""},{"name":"PMCH Extension","type":"Hospital","locality":"Raja Bazaar","address":"Near Raja Bazar, Patna","lat":25.618,"lon":85.172,"phone":"0612-230666"},{"name":"Local Clinics Collective","type":"Social Helper","locality":"Raja Bazaar","address":"Raja Bazar market, Patna","lat":25.621,"lon":85.169,"phone":""},{"name":"Child Concern","type":"NGO","locality":"Raja Bazaar","address":"Rajendra Nagar nearby, Patna","lat":25.619,"lon":85.171,"phone":""},{"name":"Shamina Technical Society","type":"NGO","locality":"Raja Bazaar","address":"Ashok Raj Path nearby, Patna","lat":25.617,"lon":85.173,"phone":""},{"name":"A Home to the Homeless","type":"NGO/Care Home","locality":"Raja Bazaar","address":"Kankarbagh fringe, Patna","lat":25.622,"lon":85.168,"phone":""},{"name":"NGO Care","type":"NGO","locality":"Raja Bazaar","address":"Exhibition Road edge, Patna","lat":25.616,"lon":85.174,"phone":""},{"name":"Ummid Foundation","type":"NGO","locality":"Raja Bazaar","address":"Jamal Road nearby, Patna","lat":25.615,"lon":85.175,"phone":""},{"name":"Nalanda Social Trust","type":"NGO","locality":"Raja Bazaar","address":"Shivaji Chowk area, Patna","lat":25.623,"lon":85.167,"phone":""},{"name":"Prakriti Donation","type":"NGO","locality":"Raja Bazaar","address":"Patna central","lat":25.624,"lon":85.166,"phone":""},{"name":"Mother Teresa Society","type":"NGO","locality":"Raja Bazaar","address":"Magadh Colony fringe, Patna","lat":25.625,"lon":85.165,"phone":""},{"name":"Lara Seva Sansthan","type":"NGO","locality":"Raja Bazaar","address":"Rajbanshi Nagar, Patna","lat":25.626,"lon":85.164,"phone":""},{"name":"Helpage India Local","type":"NGO","locality":"Raja Bazaar","address":"Road No 2 nearby, Patna","lat":25.627,"lon":85.163,"phone":""},{"name":"Senior Citizen NGO","type":"NGO","locality":"Raja Bazaar","address":"Gulzarbagh edge, Patna","lat":25.628,"lon":85.162,"phone":""},{"name":"Local Health Volunteers","type":"Social Helper","locality":"Raja Bazaar","address":"Raja Bazar, Patna","lat":25.62,"lon":85.17,"phone":""},{"name":"Charitable Clinic","type":"Hospital","locality":"Raja Bazaar","address":"Raja Bazar, Patna","lat":25.619,"lon":85.171,"phone":""},{"name":"Karpuri Thakur Gramin Vikas","type":"NGO","locality":"Kankarbagh","address":"Road No 2, Anisabad edge, Patna","lat":25.6,"lon":85.1333,"phone":"08511849557"},{"name":"Sir Ganesh Dutt","type":"NGO","locality":"Kankarbagh","address":"Kankarbagh main, Patna","lat":25.601,"lon":85.132,"phone":"9431830675"},{"name":"Mega International","type":"Social Org","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.602,"lon":85.131,"phone":""},{"name":"S.H.E. Patna","type":"NGO","locality":"Kankarbagh","address":"Damyanti Kunj, Patna","lat":25.603,"lon":85.13,"phone":""},{"name":"Akriti Mahila Prashikshan","type":"NGO","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.604,"lon":85.129,"phone":""},{"name":"Kankarbagh PHC","type":"PHC","locality":"Kankarbagh","address":"Kankarbagh block, Patna","lat":25.605,"lon":85.128,"phone":""},{"name":"Ford Hospital","type":"Hospital","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.606,"lon":85.127,"phone":"0612-2355111"},{"name":"Local Care Networks","type":"Social Helper","locality":"Kankarbagh","address":"Auto Stand area, Kankarbagh, Patna","lat":25.607,"lon":85.126,"phone":""},{"name":"Welfare Associations","type":"NGO","locality":"Kankarbagh","address":"Multiple blocks, Kankarbagh, Patna","lat":25.6,"lon":85.1333,"phone":""},{"name":"Elderly Support Group","type":"Care Home","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.608,"lon":85.125,"phone":""},{"name":"Community Health Unit","type":"PHC","locality":"Kankarbagh","address":"Ashiana Nagar, Patna","lat":25.609,"lon":85.124,"phone":""},{"name":"Social Ambition Branch","type":"NGO","locality":"Kankarbagh","address":"Nearby Fraser, Patna","lat":25.61,"lon":85.123,"phone":"9334209391"},{"name":"Volunteer Networks","type":"Social Helper","locality":"Kankarbagh","address":"Kankarbagh parks, Patna","lat":25.611,"lon":85.122,"phone":""},{"name":"Nursing Facilities","type":"Care Home","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.612,"lon":85.121,"phone":""},{"name":"PHC Outreach","type":"PHC","locality":"Kankarbagh","address":"Vyas Nagar, Patna","lat":25.613,"lon":85.12,"phone":""},{"name":"Charity Medicare","type":"Hospital","locality":"Kankarbagh","address":"Kankarbagh, Patna","lat":25.614,"lon":85.119,"phone":""},{"name":"Gramin Vikas Sansthan","type":"NGO","locality":"Kankarbagh","address":"Ashiana Nagar, Patna","lat":25.615,"lon":85.118,"phone":""},{"name":"Panacea Hospital","type":"Hospital","locality":"Marine Drive","address":"Near Patna Station Road fringe, Patna","lat":25.61,"lon":85.17,"phone":""},{"name":"Hridayam Cure & Care","type":"Hospital","locality":"Marine Drive","address":"Marine Drive area, Patna","lat":25.612,"lon":85.172,"phone":""},{"name":"Ma Sarada Hospital","type":"Hospital","locality":"Marine Drive","address":"Patna Station nearby","lat":25.611,"lon":85.171,"phone":""},{"name":"Blue Wave Marine Medical","type":"Hospital","locality":"Marine Drive","address":"Station Road extension, Patna","lat":25.613,"lon":85.173,"phone":""},{"name":"Local Clinics Network","type":"Social Helper","locality":"Marine Drive","address":"Marine Drive promenade, Patna","lat":25.614,"lon":85.174,"phone":""},{"name":"Seva Setu","type":"NGO","locality":"Marine Drive","address":"Nearby Ashiana Nagar, Patna","lat":25.615,"lon":85.175,"phone":""},{"name":"Vishwaprabha NGO","type":"NGO","locality":"Marine Drive","address":"Sheikhpura edge, Patna","lat":25.616,"lon":85.176,"phone":""},{"name":"Patna Rights Collective","type":"NGO","locality":"Marine Drive","address":"Ashiana Nagar close, Patna","lat":25.617,"lon":85.177,"phone":""},{"name":"Sarthi Welfare","type":"NGO","locality":"Marine Drive","address":"Rajiv Nagar nearby, Patna","lat":25.618,"lon":85.178,"phone":""},{"name":"Educational Welfare Trust","type":"NGO","locality":"Marine Drive","address":"Keshav Place area, Patna","lat":25.619,"lon":85.179,"phone":""},{"name":"Lara Seva Sansthan","type":"NGO","locality":"Marine Drive","address":"Rajbanshi Nagar, Patna","lat":25.62,"lon":85.18,"phone":""},{"name":"Uday Social Foundation","type":"NGO","locality":"Marine Drive","address":"North Patelnagar, Patna","lat":25.621,"lon":85.181,"phone":""},{"name":"Garima Samaj Vikas","type":"NGO","locality":"Marine Drive","address":"Vyas Nagar Colony, Patna","lat":25.622,"lon":85.182,"phone":""},{"name":"Community Health Post","type":"PHC","locality":"Marine Drive","address":"Marine vicinity, Patna","lat":25.623,"lon":85.183,"phone":""},{"name":"Senior Helpers Group","type":"Social Helper","locality":"Marine Drive","address":"Drive-side communities, Patna","lat":25.624,"lon":85.184,"phone":""},{"name":"Zoo Area Clinic","type":"Hospital","locality":"Patna Zoo","address":"Near Patna Zoo gate, Patna","lat":25.605,"lon":85.16,"phone":""},{"name":"Punaichak PHC","type":"PHC","locality":"Patna Zoo","address":"Punaichak nearby, Patna","lat":25.606,"lon":85.161,"phone":""},{"name":"Rain Basera Sansthan","type":"NGO","locality":"Patna Zoo","address":"Punaichak road, Patna","lat":25.607,"lon":85.162,"phone":""},{"name":"Gracious Welfare Society","type":"NGO","locality":"Patna Zoo","address":"Ajanta Colony close, Patna","lat":25.608,"lon":85.163,"phone":""},{"name":"Karpuri Thakur Sansthan","type":"NGO","locality":"Patna Zoo","address":"Keshari Nagar edge, Patna","lat":25.609,"lon":85.164,"phone":"08511849557"},{"name":"Shankar Seva Sansthan","type":"NGO","locality":"Patna Zoo","address":"Shiv Path area, Patna","lat":25.61,"lon":85.165,"phone":""},{"name":"Pragati Gramin Vikas","type":"NGO","locality":"Patna Zoo","address":"Keshari Nagar, Patna","lat":25.611,"lon":85.166,"phone":""},{"name":"Agni Diksha","type":"NGO","locality":"Patna Zoo","address":"Zoo periphery, Patna","lat":25.612,"lon":85.167,"phone":""},{"name":"Prayas Bharti Trust","type":"NGO","locality":"Patna Zoo","address":"Patliputra nearby, Patna","lat":25.613,"lon":85.168,"phone":""},{"name":"Shaktivardhini","type":"NGO","locality":"Patna Zoo","address":"Boring Road fringe, Patna","lat":25.614,"lon":85.169,"phone":""},{"name":"Shivam Jan Swasthya","type":"NGO","locality":"Patna Zoo","address":"Gola Road extension, Patna","lat":25.615,"lon":85.17,"phone":""},{"name":"Mother Teresa Society","type":"NGO","locality":"Patna Zoo","address":"Danapur Cantt close, Patna","lat":25.616,"lon":85.171,"phone":""},{"name":"Health Organisation Local","type":"Social Helper","locality":"Patna Zoo","address":"Zoo park volunteers, Patna","lat":25.617,"lon":85.172,"phone":""},{"name":"Aastha Foundation","type":"NGO","locality":"Patna Zoo","address":"Anandpuri area, Patna","lat":25.618,"lon":85.173,"phone":""},{"name":"Women's Development Dept","type":"NGO","locality":"Patna Zoo","address":"Indira Bhavan nearby, Patna","lat":25.619,"lon":85.174,"phone":""},{"name":"Social Ambition","type":"NGO","locality":"Frazer Road","address":"Frazer Road main, Patna","lat":25.6167,"lon":85.1333,"phone":"9334209391"},{"name":"Abhinav Niketan","type":"NGO","locality":"Frazer Road","address":"Frazer Road, Patna","lat":25.617,"lon":85.134,"phone":"0612-22231820"},{"name":"Sarvanging Mahila","type":"NGO","locality":"Frazer Road","address":"Exhibition Road edge, Patna","lat":25.618,"lon":85.135,"phone":"9709696481"},{"name":"Ford Hospital Nearby","type":"Hospital","locality":"Frazer Road","address":"Kankarbagh fringe, Patna","lat":25.619,"lon":85.136,"phone":"0612-2355111"},{"name":"Community Medicare","type":"Hospital","locality":"Frazer Road","address":"Frazer area, Patna","lat":25.62,"lon":85.137,"phone":""},{"name":"Helpage India","type":"NGO","locality":"Frazer Road","address":"Road No 2 close, Patna","lat":25.621,"lon":85.138,"phone":""},{"name":"Local Welfare Volunteers","type":"Social Helper","locality":"Frazer Road","address":"Frazer markets, Patna","lat":25.622,"lon":85.139,"phone":""},{"name":"PHC Extension","type":"PHC","locality":"Frazer Road","address":"Central Patna block","lat":25.623,"lon":85.14,"phone":""},{"name":"Charity Health Unit","type":"Hospital","locality":"Frazer Road","address":"Frazer Road, Patna","lat":25.624,"lon":85.141,"phone":""},{"name":"Sewa Bharat","type":"NGO","locality":"Frazer Road","address":"Patliputra Colony, Patna","lat":25.625,"lon":85.142,"phone":""},{"name":"Jupiter Shakti Seva","type":"NGO","locality":"Frazer Road","address":"New Sarsawati area, Patna","lat":25.626,"lon":85.143,"phone":""},{"name":"Woman Entrepreneur Org","type":"NGO","locality":"Frazer Road","address":"Kidwaipuri nearby, Patna","lat":25.627,"lon":85.144,"phone":""},{"name":"Naye Drishti Group","type":"NGO","locality":"Frazer Road","address":"Digha Azad Nagar, Patna","lat":25.628,"lon":85.145,"phone":""},{"name":"Elder Care Network","type":"Care Home","locality":"Frazer Road","address":"Frazer vicinity, Patna","lat":25.629,"lon":85.146,"phone":""},{"name":"Social Forum Branch","type":"Social Helper","locality":"Frazer Road","address":"Frazer communities, Patna","lat":25.63,"lon":85.147,"phone":""},{"name":"BIG Apollo Spectra","type":"Hospital","locality":"Agamkuan","address":"Sheetala Mata Mandir Rd, Agamkuan, Patna","lat":25.62,"lon":85.15,"phone":""},{"name":"Local PHC Agamkuan","type":"PHC","locality":"Agamkuan","address":"Agamkuan block, Patna","lat":25.621,"lon":85.151,"phone":""},{"name":"Yova Samman Trast","type":"NGO","locality":"Agamkuan","address":"Rakhi Complex nearby, Patna","lat":25.622,"lon":85.152,"phone":""},{"name":"Centre Inclusive Society","type":"NGO","locality":"Agamkuan","address":"Police Colony close, Patna","lat":25.623,"lon":85.153,"phone":""},{"name":"Kumudini Trust","type":"NGO","locality":"Agamkuan","address":"New Pataliputra, Patna","lat":25.624,"lon":85.154,"phone":""},{"name":"Samadhan Seva","type":"NGO","locality":"Agamkuan","address":"Post Office Road, Patna","lat":25.625,"lon":85.155,"phone":""},{"name":"Nursing Home Generic","type":"Care Home","locality":"Agamkuan","address":"Agamkuan area, Patna","lat":25.626,"lon":85.156,"phone":""},{"name":"Emergency Volunteers","type":"Social Helper","locality":"Agamkuan","address":"Mandir surroundings, Patna","lat":25.627,"lon":85.157,"phone":""},{"name":"Charitable Hospital","type":"Hospital","locality":"Agamkuan","address":"Agamkuan central, Patna","lat":25.628,"lon":85.158,"phone":""},{"name":"Gramin Vikas Nearby","type":"NGO","locality":"Agamkuan","address":"Bailey Road fringe, Patna","lat":25.629,"lon":85.159,"phone":""},{"name":"Health Post Unit","type":"PHC","locality":"Agamkuan","address":"Sheetala area, Patna","lat":25.63,"lon":85.16,"phone":""},{"name":"Welfare Society Branch","type":"NGO","locality":"Agamkuan","address":"Patliputra extension, Patna","lat":25.631,"lon":85.161,"phone":""},{"name":"Senior Citizen Helpers","type":"Social Helper","locality":"Agamkuan","address":"Agamkuan markets, Patna","lat":25.632,"lon":85.162,"phone":""},{"name":"Multi-Specialty Clinic","type":"Hospital","locality":"Agamkuan","address":"Roadside facilities, Agamkuan, Patna","lat":25.633,"lon":85.163,"phone":""},{"name":"NGO Outreach Center","type":"NGO","locality":"Agamkuan","address":"Mandir path, Patna","lat":25.634,"lon":85.164,"phone":""},{"name":"Khagaul PHC","type":"PHC","locality":"Khagaul","address":"Khagaul block, Danapur, Patna","lat":25.65,"lon":85.0,"phone":""},{"name":"Old Age Home Khagaul","type":"Care Home","locality":"Khagaul","address":"Khagaul main road, Patna","lat":25.651,"lon":84.999,"phone":""},{"name":"Local Hospital Network","type":"Hospital","locality":"Khagaul","address":"Khagaul bazaar, Patna","lat":25.652,"lon":85.001,"phone":""},{"name":"Ram Krishna Mission Branch","type":"NGO","locality":"Khagaul","address":"Khagaul area, Patna","lat":25.653,"lon":85.002,"phone":""},{"name":"Community Volunteers","type":"Social Helper","locality":"Khagaul","address":"Khagaul villages, Patna","lat":25.654,"lon":85.003,"phone":""},{"name":"Gramin Seva Sansthan","type":"NGO","locality":"Khagaul","address":"Bailey Road nearby, Patna","lat":25.655,"lon":85.004,"phone":""},{"name":"Welfare Association","type":"NGO","locality":"Khagaul","address":"Khagaul rural, Patna","lat":25.656,"lon":85.005,"phone":""},{"name":"Charity Clinic","type":"Hospital","locality":"Khagaul","address":"Khagaul center, Patna","lat":25.657,"lon":85.006,"phone":""},{"name":"Elderly Support Local","type":"Care Home","locality":"Khagaul","address":"Outskirts facilities, Khagaul, Patna","lat":25.658,"lon":85.007,"phone":""},{"name":"PHC Sub-Unit","type":"PHC","locality":"Khagaul","address":"Extension villages, Khagaul, Patna","lat":25.659,"lon":85.008,"phone":""},{"name":"Social Helpers Group","type":"Social Helper","locality":"Khagaul","address":"Khagaul markets, Patna","lat":25.66,"lon":85.009,"phone":""},{"name":"Vikas Sansthan","type":"NGO","locality":"Khagaul","address":"Danapur-Khagaul road, Patna","lat":25.661,"lon":85.01,"phone":""},{"name":"Health Outreach Post","type":"Hospital","locality":"Khagaul","address":"Rural health centers, Khagaul, Patna","lat":25.662,"lon":85.011,"phone":""},{"name":"Mahila Mandal","type":"NGO","locality":"Khagaul","address":"Khagaul women groups, Patna","lat":25.663,"lon":85.012,"phone":""},{"name":"Volunteer Network","type":"Social Helper","locality":"Khagaul","address":"Community halls, Khagaul, Patna","lat":25.664,"lon":85.013,"phone":""},{"name":"SDH Sonepur Nearby","type":"Hospital","locality":"Sonepur","address":"Sonepur block area","lat":25.67,"lon":85.02,"phone":"9470003602"},{"name":"PHC Sonepur Area","type":"PHC","locality":"Sonepur","address":"Sonepur rural","lat":25.671,"lon":85.021,"phone":""},{"name":"Local NGO Collective","type":"NGO","locality":"Sonepur","address":"Sonepur mela grounds","lat":25.672,"lon":85.022,"phone":""},{"name":"Gramin Vikas Forum","type":"NGO","locality":"Sonepur","address":"Sonepur villages","lat":25.673,"lon":85.023,"phone":""},{"name":"Care Home Rural","type":"Care Home","locality":"Sonepur","address":"Sonepur outskirts","lat":25.674,"lon":85.024,"phone":""},{"name":"Social Workers Group","type":"Social Helper","locality":"Sonepur","address":"Mela committees, Sonepur","lat":25.675,"lon":85.025,"phone":""},{"name":"Welfare Seva Kendra","type":"NGO","locality":"Sonepur","address":"Sonepur main","lat":25.676,"lon":85.026,"phone":""},{"name":"Health Sub-Center","type":"PHC","locality":"Sonepur","address":"Village units, Sonepur","lat":25.677,"lon":85.027,"phone":""},{"name":"Charity Medicare Post","type":"Hospital","locality":"Sonepur","address":"Sonepur bazaar","lat":25.678,"lon":85.028,"phone":""},{"name":"Elderly Helpers","type":"Social Helper","locality":"Sonepur","address":"Senior citizen networks, Sonepur","lat":25.679,"lon":85.029,"phone":""},{"name":"Mahila Vikas Samiti","type":"NGO","locality":"Sonepur","address":"Women development groups, Sonepur","lat":25.68,"lon":85.03,"phone":""},{"name":"Volunteer Teams","type":"Social Helper","locality":"Sonepur","address":"Festival organizers, Sonepur","lat":25.681,"lon":85.031,"phone":""},{"name":"Rural Clinic","type":"Hospital","locality":"Sonepur","address":"Sonepur fields","lat":25.682,"lon":85.032,"phone":""},{"name":"Jan Kalyan Sansthan","type":"NGO","locality":"Sonepur","address":"Community based, Sonepur","lat":25.683,"lon":85.033,"phone":""},{"name":"PHC Outreach","type":"PHC","locality":"Sonepur","address":"Remote areas, Sonepur","lat":25.684,"lon":85.034,"phone":""},{"name":"Institutions for Aged","type":"Care Home","locality":"Boring Road","address":"Boring Road main, Patna","lat":25.61,"lon":85.13,"phone":""},{"name":"Hitaishi Happiness Home","type":"Care Home","locality":"Boring Road","address":"Buddha Colony Rd, Patna","lat":25.611,"lon":85.131,"phone":""},{"name":"Ford Hospital Extension","type":"Hospital","locality":"Boring Road","address":"Boring Canal nearby, Patna","lat":25.612,"lon":85.132,"phone":"0612-2355111"},{"name":"Shreya Eye Care Nearby","type":"Hospital","locality":"Boring Road","address":"Boring Road area, Patna","lat":25.613,"lon":85.133,"phone":""},{"name":"Nursing Homes Collective","type":"Care Home","locality":"Boring Road","address":"West Boring Canal, Patna","lat":25.614,"lon":85.134,"phone":""},{"name":"Health Organisation","type":"NGO","locality":"Boring Road","address":"Vivekanand Marg, Patna","lat":25.615,"lon":85.135,"phone":""},{"name":"Aastha Foundation","type":"NGO","locality":"Boring Road","address":"Anandpuri close, Patna","lat":25.616,"lon":85.136,"phone":""},{"name":"Women's Dept Local","type":"NGO","locality":"Boring Road","address":"Kasturba Path, Patna","lat":25.617,"lon":85.137,"phone":""},{"name":"Sewa Bharat Branch","type":"NGO","locality":"Boring Road","address":"Patliputra Colony, Patna","lat":25.618,"lon":85.138,"phone":""},{"name":"Social Service Org","type":"Social Helper","locality":"Boring Road","address":"Boring Road markets, Patna","lat":25.619,"lon":85.139,"phone":""},{"name":"PHC Boring Area","type":"PHC","locality":"Boring Road","address":"Nearby urban block, Patna","lat":25.62,"lon":85.14,"phone":""},{"name":"Elder Care Volunteers","type":"Social Helper","locality":"Boring Road","address":"Community parks, Patna","lat":25.621,"lon":85.141,"phone":""},{"name":"Charitable Unit","type":"Hospital","locality":"Boring Road","address":"S K Puri vicinity, Patna","lat":25.622,"lon":85.142,"phone":""},{"name":"Vikas Kendra","type":"NGO","locality":"Boring Road","address":"Gola Road edge, Patna","lat":25.623,"lon":85.143,"phone":""},{"name":"Multi-Care Facility","type":"Care Home","locality":"Boring Road","address":"New Patliputra, Patna","lat":25.624,"lon":85.144,"phone":""},{"name":"PHC Phulwari Sharif","type":"PHC","locality":"Phulwari Sharif","address":"Phulwari Sharif Block, Patna","lat":25.5833,"lon":85.1167,"phone":"9470003591"},{"name":"Mahavir Cancer Sansthan","type":"Hospital","locality":"Phulwari Sharif","address":"Phulwari Sharif, Patna","lat":25.584,"lon":85.117,"phone":"0612-2250127"},{"name":"Local Welfare Groups","type":"NGO","locality":"Phulwari Sharif","address":"Sharif communities, Patna","lat":25.585,"lon":85.118,"phone":""},{"name":"Gramin Evam Shahri","type":"NGO","locality":"Phulwari Sharif","address":"Nearby Danapur, Patna","lat":25.586,"lon":85.119,"phone":""},{"name":"Elderly Care Home","type":"Care Home","locality":"Phulwari Sharif","address":"Phulwari rural, Patna","lat":25.587,"lon":85.12,"phone":""},{"name":"Social Helpers Network","type":"Social Helper","locality":"Phulwari Sharif","address":"Sharif bazaar, Patna","lat":25.588,"lon":85.121,"phone":""},{"name":"Charity Hospital Local","type":"Hospital","locality":"Phulwari Sharif","address":"Block centers, Patna","lat":25.589,"lon":85.122,"phone":""},{"name":"Mahila Prashikshan","type":"NGO","locality":"Phulwari Sharif","address":"Phulwari villages, Patna","lat":25.59,"lon":85.123,"phone":""},{"name":"PHC Sub-Center","type":"PHC","locality":"Phulwari Sharif","address":"Extension units, Patna","lat":25.591,"lon":85.124,"phone":""},{"name":"Volunteer Outreach","type":"Social Helper","locality":"Phulwari Sharif","address":"Community events, Patna","lat":25.592,"lon":85.125,"phone":""},{"name":"Vikas Sansthan Branch","type":"NGO","locality":"Phulwari Sharif","address":"Sharif main, Patna","lat":25.593,"lon":85.126,"phone":""},{"name":"Health Post Rural","type":"Hospital","locality":"Phulwari Sharif","address":"Village clinics, Patna","lat":25.594,"lon":85.127,"phone":""},{"name":"Senior Support Group","type":"Care Home","locality":"Phulwari Sharif","address":"Phulwari homes, Patna","lat":25.595,"lon":85.128,"phone":""},{"name":"Jan Seva Kendra","type":"NGO","locality":"Phulwari Sharif","address":"Block headquarters, Patna","lat":25.596,"lon":85.129,"phone":""},{"name":"Emergency Responders","type":"Social Helper","locality":"Phulwari Sharif","address":"Sharif volunteers, Patna","lat":25.597,"lon":85.13,"phone":""}];
+
+/* ── STATE ── */
+let userLat = null, userLon = null, locationLabel = '';
+let selectedWho = new Set(), selectedNeed = new Set(), selectedSeverity = null;
+let activeFilter = 'All';
+
+/* ── PAGE NAV ── */
+function goTo(name) {
+  const pages = {
+    landing: 'page-landing',
+    location: 'page-location',
+    describe: 'page-describe',
+    results: 'page-results'
+  };
+  const order = ['landing','location','describe','results'];
+  const curr = document.querySelector('.page.active');
+  const next = document.getElementById(pages[name]);
+  if (!next || curr === next) return;
+  const currName = curr.id.replace('page-','');
+  const currIdx = order.indexOf(currName);
+  const nextIdx = order.indexOf(name);
+  const goingForward = nextIdx > currIdx;
+  curr.classList.remove('active');
+  curr.classList.add(goingForward ? 'hidden-left' : 'hidden-right');
+  next.classList.remove('hidden-right','hidden-left');
+  next.classList.add('active');
+}
+
+function startHelp() {
+  goTo('location');
+}
+
+/* ── GPS ── */
+function useGPS() {
+  const card = document.getElementById('gps-card');
+  const status = document.getElementById('gps-status');
+  card.classList.add('active');
+  status.className = 'gps-status loading';
+  status.textContent = 'Detecting your location...';
+  if (!navigator.geolocation) {
+    status.className = 'gps-status error';
+    status.textContent = 'GPS not supported. Please type your area below.';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLat = pos.coords.latitude;
+      userLon = pos.coords.longitude;
+      locationLabel = 'your GPS location';
+      status.className = 'gps-status success';
+      status.textContent = `Location found: ${userLat.toFixed(4)}, ${userLon.toFixed(4)}`;
+      document.getElementById('loc-continue-btn').disabled = false;
+    },
+    err => {
+      card.classList.remove('active');
+      status.className = 'gps-status error';
+      status.textContent = 'Could not get GPS. Please type your area name below.';
+    },
+    { timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+function onManualInput() {
+  const val = document.getElementById('manual-location').value.trim();
+  const hint = document.getElementById('manual-hint');
+  hint.style.display = val.length > 1 ? 'block' : 'none';
+  if (val.length > 1) {
+    document.getElementById('loc-continue-btn').disabled = false;
+  }
+}
+
+/* Geocode manual input using Nominatim (free, no key needed) */
+async function geocodeManual(query) {
+  try {
+    const resp = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query+', Patna, Bihar, India')}&format=json&limit=1`
+    );
+    const data = await resp.json();
+    if (data && data.length > 0) {
+      return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+    }
+  } catch(e) {}
+  return null;
+}
+
+async function continueToDescribe() {
+  const manual = document.getElementById('manual-location').value.trim();
+  if (!userLat && manual.length > 1) {
+    const btn = document.getElementById('loc-continue-btn');
+    btn.textContent = 'Finding location...';
+    btn.disabled = true;
+    const coords = await geocodeManual(manual);
+    btn.textContent = 'Continue →';
+    btn.disabled = false;
+    if (coords) {
+      userLat = coords.lat;
+      userLon = coords.lon;
+      locationLabel = manual;
+    } else {
+      // Fallback: centre of Patna
+      userLat = 25.6127;
+      userLon = 85.0866;
+      locationLabel = manual + ' (approximate)';
+    }
+  }
+  if (userLat) goTo('describe');
+}
+
+/* ── FORM INTERACTIONS ── */
+function toggle(el, group) {
+  el.classList.toggle('sel');
+  const store = group === 'who' ? selectedWho : selectedNeed;
+  if (el.classList.contains('sel')) store.add(el.textContent);
+  else store.delete(el.textContent);
+  updateFindBtn();
+}
+
+function selectSeverity(level) {
+  document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('sel'));
+  const map = { low: 0, med: 1, high: 2 };
+  document.querySelectorAll('.sev-btn')[map[level]].classList.add('sel', level);
+  selectedSeverity = level;
+  updateFindBtn();
+}
+
+function updateFindBtn() {
+  const ready = selectedWho.size > 0 || selectedSeverity !== null;
+  document.getElementById('find-btn').disabled = !ready;
+}
+
+/* ── HAVERSINE ── */
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+/* ── TYPE PRIORITY based on severity ── */
+function getTypePriority(type, severity) {
+  const t = type.toLowerCase();
+  if (severity === 'high') {
+    if (t.includes('hospital')) return 0;
+    if (t.includes('phc')) return 1;
+    if (t.includes('ngo')) return 2;
+    if (t.includes('care')) return 3;
+    return 4;
+  }
+  if (severity === 'med') {
+    if (t.includes('phc')) return 0;
+    if (t.includes('hospital')) return 1;
+    if (t.includes('ngo')) return 2;
+    if (t.includes('care')) return 3;
+    return 4;
+  }
+  // low / null
+  if (t.includes('ngo') || t.includes('care')) return 0;
+  if (t.includes('phc')) return 1;
+  if (t.includes('hospital')) return 2;
+  return 3;
+}
+
+/* ── FIND RESOURCES ── */
+function findResources() {
+  const overlay = document.getElementById('loading-overlay');
+  overlay.classList.add('show');
+  setTimeout(() => {
+    const results = RESOURCES
+      .map(r => ({ ...r, distance: haversine(userLat, userLon, r.lat, r.lon) }))
+      .filter(r => r.distance <= 5)
+      .sort((a, b) => {
+        const pa = getTypePriority(a.type, selectedSeverity);
+        const pb = getTypePriority(b.type, selectedSeverity);
+        if (pa !== pb) return pa - pb;
+        return a.distance - b.distance;
+      });
+    overlay.classList.remove('show');
+    renderResults(results);
+    goTo('results');
+  }, 900);
+}
+
+/* ── RENDER ── */
+function renderResults(results) {
+  const types = ['All', ...new Set(results.map(r => r.type))];
+  const filterRow = document.getElementById('filter-row');
+  filterRow.innerHTML = types.map(t =>
+    `<button class="filter-btn${t===activeFilter?' on':''}" onclick="applyFilter('${t}')">${t} ${t==='All'?'('+results.length+')':''}</button>`
+  ).join('');
+
+  document.getElementById('results-title').textContent =
+    results.length > 0 ? `${results.length} resources found` : 'No resources found';
+  document.getElementById('results-sub').textContent =
+    results.length > 0
+      ? `Within 5 km of ${locationLabel}`
+      : `Nothing within 5 km of ${locationLabel}`;
+  document.getElementById('summary-text').textContent =
+    selectedSeverity === 'high'
+      ? 'Critical case — hospitals listed first'
+      : selectedSeverity === 'med'
+      ? 'Moderate case — PHCs listed first'
+      : 'Stable case — care homes & NGOs first';
+
+  const body = document.getElementById('results-body');
+  if (results.length === 0) {
+    body.innerHTML = `<div class="no-results"><div class="no-results-title">No resources nearby</div><p style="font-size:13px">Try expanding search or contact district emergency services at <strong>112</strong></p></div>`;
+    return;
+  }
+
+  window._allResults = results;
+  renderCards(results.filter(r => activeFilter === 'All' || r.type === activeFilter));
+}
+
+function applyFilter(type) {
+  activeFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('on', b.textContent.trim().startsWith(type));
+  });
+  renderCards(window._allResults.filter(r => type === 'All' || r.type === type));
+}
+
+function renderCards(list) {
+  const body = document.getElementById('results-body');
+  if (list.length === 0) {
+    body.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--muted);font-size:13px">No resources of this type within 5 km</div>`;
+    return;
+  }
+  body.innerHTML = list.map((r, i) => {
+    const dist = r.distance < 1
+      ? (r.distance * 1000).toFixed(0) + ' m'
+      : r.distance.toFixed(2) + ' km';
+    const typeClass = 'rc-type type-' + r.type.replace(/ /g,'_').replace(/\//g,'\\/');
+    const safeName = r.name.replace(/'/g,"\'");
+    const phone = r.phone ? r.phone.toString().trim() : '';
+    const callHtml = phone
+      ? `<a class="call-btn" href="tel:${phone}">Call ${phone}</a>`
+      : `<span class="call-btn no-phone">No number listed</span>`;
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}`;
+    return `<div class="result-card" style="animation:fadeUp .35s ${i*0.06}s both">
+      <div class="rc-top">
+        <div class="rc-name">${r.name}</div>
+        <div class="rc-dist">${dist} away</div>
+      </div>
+      <div class="rc-meta">
+        <span class="${typeClass}">${r.type}</span>
+        <span class="rc-locality">${r.locality}</span>
+      </div>
+      <div class="rc-address">${r.address}</div>
+      <div class="rc-actions">
+        ${callHtml}
+        <a class="dir-btn" href="${mapsUrl}" target="_blank">Directions ↗</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
